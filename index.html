@@ -119,13 +119,11 @@
             border-color: #667eea;
         }
 
-        /* Auto-detected token styling */
         input[type="text"].auto-filled {
             border-color: #4CAF50;
             background: #e8f5e9;
         }
 
-        /* Checkbox styling */
         .checkbox-group {
             display: flex;
             align-items: center;
@@ -211,7 +209,6 @@
             word-break: break-all;
         }
 
-        /* Auto-detect notification */
         .auto-detect-banner {
             background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
             color: white;
@@ -378,7 +375,6 @@
             margin-bottom: 5px;
         }
 
-        /* Redirect URL info box */
         .redirect-info {
             background: #e3f2fd;
             border: 2px solid #2196F3;
@@ -420,7 +416,6 @@
             <p>Simple 3-step process to get your access token</p>
         </div>
 
-        <!-- Auto-detect banner (shown when token is auto-detected) -->
         <div class="auto-detect-banner hidden" id="autoDetectBanner">
             <div class="auto-detect-content">
                 <div class="auto-detect-title">Request Token Auto-Detected!</div>
@@ -428,14 +423,12 @@
             </div>
         </div>
 
-        <!-- Step 1: API Credentials -->
         <div class="step active" id="step1">
             <div class="step-title">
                 <span class="step-number">1</span>
                 Enter API Credentials
             </div>
 
-            <!-- Show saved credentials if available -->
             <div class="saved-credentials hidden" id="savedCredentialsBox">
                 <div class="saved-credentials-header">
                     <div class="saved-credentials-title">Saved Credentials Found</div>
@@ -456,13 +449,11 @@
                 <div class="helper-text">Keep this confidential</div>
             </div>
 
-            <!-- Remember Me Checkbox -->
             <div class="checkbox-group">
                 <input type="checkbox" id="rememberMe" checked>
                 <label for="rememberMe">Remember my credentials (stored locally in browser)</label>
             </div>
 
-            <!-- Security Warning -->
             <div class="security-note">
                 <strong>⚠️ Security Note:</strong>
                 Credentials are stored in your browser's local storage. Only enable "Remember Me" on your personal device. Never use on shared or public computers.
@@ -470,7 +461,6 @@
 
             <button class="btn" onclick="generateLoginURL()">Generate Login URL</button>
 
-            <!-- Redirect URL Info -->
             <div class="redirect-info">
                 <div class="redirect-info-title">Pro Tip: Set Redirect URL</div>
                 <div>In your Zerodha app settings, set the redirect URL to this page for automatic token extraction:</div>
@@ -478,7 +468,6 @@
             </div>
         </div>
 
-        <!-- Step 2: Login -->
         <div class="step" id="step2">
             <div class="step-title">
                 <span class="step-number">2</span>
@@ -490,7 +479,6 @@
             <button class="btn hidden" id="loginBtn" onclick="openLoginPage()">Open Zerodha Login Page</button>
         </div>
 
-        <!-- Step 3: Request Token -->
         <div class="step" id="step3">
             <div class="step-title">
                 <span class="step-number">3</span>
@@ -507,7 +495,6 @@
             <button class="btn hidden" id="generateTokenBtn" onclick="generateAccessToken()">Generate Access Token</button>
         </div>
 
-        <!-- Access Token Display -->
         <div class="step hidden" id="step4">
             <div class="step-title">
                 <span class="step-number">✓</span>
@@ -521,7 +508,6 @@
             <button class="btn" style="background: #667eea; margin-top: 10px;" onclick="resetProcess()">🔄 Generate New Token</button>
         </div>
 
-        <!-- Status Messages -->
         <div id="statusMessage"></div>
     </div>
 
@@ -531,14 +517,12 @@
         let loginURL = '';
         let autoDetectedToken = false;
 
-        // LocalStorage keys
         const STORAGE_KEYS = {
             API_KEY: 'zerodha_api_key',
             API_SECRET: 'zerodha_api_secret',
             REMEMBER_ME: 'zerodha_remember_me'
         };
 
-        // Initialize on page load
         window.onload = function() {
             displayCurrentPageUrl();
             checkSavedCredentials();
@@ -551,57 +535,42 @@
         }
 
         function checkForRequestTokenInURL() {
-            // Parse URL parameters
             const urlParams = new URLSearchParams(window.location.search);
             const requestToken = urlParams.get('request_token');
             const action = urlParams.get('action');
             const status = urlParams.get('status');
 
-            // Check if we have a valid request token from Zerodha redirect
             if (requestToken && action === 'login' && status === 'success') {
                 console.log('✅ Request token detected in URL:', requestToken);
                 
-                // Auto-fill the request token
                 document.getElementById('requestToken').value = requestToken;
                 document.getElementById('requestToken').classList.add('auto-filled');
                 
-                // Show auto-detect banner
                 document.getElementById('autoDetectBanner').classList.remove('hidden');
                 
-                // Load saved credentials if available
                 const savedApiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
                 const savedApiSecret = localStorage.getItem(STORAGE_KEYS.API_SECRET);
                 
                 if (savedApiKey && savedApiSecret) {
-                    // Auto-fill credentials
                     apiKey = savedApiKey;
                     apiSecret = savedApiSecret;
-                    
-                    // Skip to step 3
                     jumpToStep3();
-                    
                     showStatus('Token auto-detected! Credentials loaded. Ready to generate access token.', 'success');
                 } else {
-                    // Jump to step 3 but user needs to enter credentials first
                     showStatus('Token auto-detected! Please enter your API credentials to continue.', 'info');
                 }
                 
                 autoDetectedToken = true;
-                
-                // Clean URL (remove query parameters) - optional
-                // window.history.replaceState({}, document.title, window.location.pathname);
             }
         }
 
         function jumpToStep3() {
-            // Mark steps 1 and 2 as completed
             document.getElementById('step1').classList.add('completed');
             document.getElementById('step1').classList.remove('active');
             
             document.getElementById('step2').classList.add('completed');
             document.getElementById('step2').classList.remove('active');
             
-            // Activate step 3
             document.getElementById('step3').classList.add('active');
             document.getElementById('tokenAlert').classList.remove('hidden');
             document.getElementById('requestTokenGroup').classList.remove('hidden');
@@ -614,14 +583,11 @@
             const rememberMe = localStorage.getItem(STORAGE_KEYS.REMEMBER_ME) === 'true';
 
             if (savedApiKey && savedApiSecret && rememberMe) {
-                // Show saved credentials box
                 document.getElementById('savedCredentialsBox').classList.remove('hidden');
                 
-                // Display masked API key
                 const maskedKey = savedApiKey.substring(0, 8) + '...' + savedApiKey.substring(savedApiKey.length - 4);
                 document.getElementById('savedApiKeyDisplay').textContent = `API Key: ${maskedKey}`;
 
-                // Check the remember me checkbox
                 document.getElementById('rememberMe').checked = true;
             }
         }
@@ -647,7 +613,6 @@
                 localStorage.setItem(STORAGE_KEYS.REMEMBER_ME, 'true');
                 console.log('✅ Credentials saved to localStorage');
             } else {
-                // Clear any existing saved credentials
                 clearSavedCredentials(false);
             }
         }
@@ -657,14 +622,11 @@
             localStorage.removeItem(STORAGE_KEYS.API_SECRET);
             localStorage.removeItem(STORAGE_KEYS.REMEMBER_ME);
 
-            // Hide saved credentials box
             document.getElementById('savedCredentialsBox').classList.add('hidden');
 
-            // Clear input fields
             document.getElementById('apiKey').value = '';
             document.getElementById('apiSecret').value = '';
 
-            // Uncheck remember me
             document.getElementById('rememberMe').checked = false;
 
             if (showMessage) {
@@ -696,20 +658,15 @@
                 return;
             }
 
-            // Save credentials if remember me is checked
             saveCredentials(apiKey, apiSecret);
 
-            // Get current page URL for redirect
             const redirectUrl = window.location.origin + window.location.pathname;
 
-            // Generate Kite login URL with redirect
             loginURL = `https://kite.zerodha.com/connect/login?v=3&api_key=${apiKey}`;
 
-            // Mark step 1 as completed
             document.getElementById('step1').classList.add('completed');
             document.getElementById('step1').classList.remove('active');
 
-            // Activate step 2
             document.getElementById('step2').classList.add('active');
             document.getElementById('loginAlert').classList.remove('hidden');
             document.getElementById('loginBtn').classList.remove('hidden');
@@ -720,11 +677,9 @@
         function openLoginPage() {
             window.open(loginURL, '_blank');
 
-            // Mark step 2 as completed
             document.getElementById('step2').classList.add('completed');
             document.getElementById('step2').classList.remove('active');
 
-            // Activate step 3
             document.getElementById('step3').classList.add('active');
             document.getElementById('tokenAlert').classList.remove('hidden');
             document.getElementById('requestTokenGroup').classList.remove('hidden');
@@ -734,19 +689,16 @@
         }
 
         async function generateAccessToken() {
-            // If credentials not set yet (in case of auto-detect), get them now
             if (!apiKey || !apiSecret) {
                 apiKey = document.getElementById('apiKey').value.trim();
                 apiSecret = document.getElementById('apiSecret').value.trim();
 
                 if (!apiKey || !apiSecret) {
                     showStatus('Please enter your API credentials first', 'error');
-                    // Scroll to step 1
                     document.getElementById('step1').scrollIntoView({ behavior: 'smooth' });
                     return;
                 }
 
-                // Save credentials
                 saveCredentials(apiKey, apiSecret);
             }
 
@@ -758,48 +710,50 @@
             }
 
             try {
-                // Generate checksum (SHA-256 hash)
+                showStatus('Generating access token...', 'info');
+
                 const checksumString = apiKey + requestToken + apiSecret;
                 const checksum = await sha256(checksumString);
 
-                // Make API call to generate session
-                const response = await fetch('https://zerodha-proxy.sawantamit84.workers.dev/', {
+                console.log('Calling Vercel API...');
+
+                const response = await fetch('https://zerodha-auth.vercel.app/api/token', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Content-Type': 'application/json',
                     },
-                    body: new URLSearchParams({
-                        'api_key': apiKey,
-                        'request_token': requestToken,
-                        'checksum': checksum
+                    body: JSON.stringify({
+                        api_key: apiKey,
+                        request_token: requestToken,
+                        checksum: checksum
                     })
                 });
 
+                console.log('Response status:', response.status);
+
                 const data = await response.json();
+                console.log('Response data:', data);
 
                 if (data.status === 'success' && data.data && data.data.access_token) {
                     const accessToken = data.data.access_token;
 
-                    // Display access token
                     document.getElementById('accessTokenDisplay').textContent = accessToken;
                     
-                    // Mark step 3 as completed
                     document.getElementById('step3').classList.add('completed');
                     document.getElementById('step3').classList.remove('active');
 
-                    // Show step 4
                     document.getElementById('step4').classList.remove('hidden');
                     document.getElementById('step4').classList.add('completed');
 
-                    // Hide auto-detect banner
                     document.getElementById('autoDetectBanner').classList.add('hidden');
 
                     showStatus('Access token generated successfully!', 'success');
                 } else {
-                    throw new Error(data.message || 'Failed to generate access token');
+                    throw new Error(data.message || data.error || 'Failed to generate access token');
                 }
 
             } catch (error) {
+                console.error('Error:', error);
                 showStatus('Error: ' + error.message, 'error');
             }
         }
@@ -823,7 +777,6 @@
         }
 
         function resetProcess() {
-            // Reset all steps
             document.getElementById('step1').classList.add('active');
             document.getElementById('step1').classList.remove('completed');
             
@@ -839,17 +792,13 @@
             document.getElementById('step4').classList.add('hidden');
             document.getElementById('step4').classList.remove('completed');
 
-            // Hide auto-detect banner
             document.getElementById('autoDetectBanner').classList.add('hidden');
 
-            // Clear request token
             document.getElementById('requestToken').value = '';
             document.getElementById('requestToken').classList.remove('auto-filled');
 
-            // Reset flag
             autoDetectedToken = false;
 
-            // Scroll to top
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             showStatus('Process reset. You can generate a new token.', 'info');
@@ -857,44 +806,3 @@
     </script>
 </body>
 </html>
-```
-
-**✨ New Features Added (Feature #2):**
-
-1. **Auto-Detection on Page Load** - Checks URL for `request_token` parameter
-2. **Beautiful Banner** - Shows 🎉 notification when token is detected
-3. **Auto-Fill Input** - Request token field turns green and fills automatically
-4. **Smart Flow Jump** - If credentials saved, jumps straight to Step 3
-5. **URL Parsing** - Validates `action=login` and `status=success` parameters
-6. **Current Page URL Display** - Shows the redirect URL to set in Zerodha
-7. **Green Highlight** - Auto-filled token field has special styling
-
-**How It Works:**
-
-**Scenario 1: Manual Flow (Original)**
-1. User enters credentials
-2. Opens login page
-3. Manually copies token
-4. Pastes and generates
-
-**Scenario 2: Auto-Flow (New!)**
-1. User sets redirect URL in Zerodha app to your hosted page
-2. After login, Zerodha redirects to: `https://yourpage.com/?request_token=xxxxx&action=login&status=success`
-3. Page auto-detects token and fills it
-4. If credentials saved → One-click access token!
-5. If not saved → Just enter credentials and click
-
-**To Set Redirect URL in Zerodha:**
-1. Go to developers.kite.trade
-2. Edit your app
-3. Set "Redirect URL" to your hosted page URL
-4. Save
-
-**Example Flow After Setup:**
-```
-User clicks "Login" → 
-Zerodha Login Page → 
-Auto-redirect to your page with token → 
-🎉 Token detected! → 
-Click "Generate Access Token" → 
-Done! ✅
